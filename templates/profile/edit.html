@@ -1,0 +1,19 @@
+{% extends "layouts/base.html" %}
+{% block title %}Profile · Libria{% endblock %}
+{% block content %}
+  <section class="auth-card">
+    <p class="eyebrow">Reader profile</p>
+    <h1>Tell Libria a little about you</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {% for field in (form.first_name, form.last_name, form.bio) %}
+        <div class="field">
+          {{ field.label }}
+          {{ field(rows=5 if field.name == 'bio' else None) }}
+          {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      {{ form.submit(class_='button') }}
+    </form>
+  </section>
+{% endblock %}

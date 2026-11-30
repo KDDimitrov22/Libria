@@ -1,0 +1,80 @@
+{% extends "layouts/base.html" %}
+{% block title %}Catalogue · Libria{% endblock %}
+{% block content %}
+  <section class="catalogue-heading">
+    <p class="eyebrow">The Libria catalogue</p>
+    <h1>Find a book worth lingering with.</h1>
+    <p>{{ catalogue.total }} book{{ '' if catalogue.total == 1 else 's' }} found.</p>
+  </section>
+
+  <form class="catalogue-controls" method="get">
+    <label>
+      Search
+      <input name="q" value="{{ filters.query }}" maxlength="150" placeholder="Title or author">
+    </label>
+    <label>
+      Search in
+      <select name="scope">
+        <option value="all" {% if filters.scope == 'all' %}selected{% endif %}>Titles and authors</option>
+        <option value="title" {% if filters.scope == 'title' %}selected{% endif %}>Titles only</option>
+        <option value="author" {% if filters.scope == 'author' %}selected{% endif %}>Authors only</option>
+      </select>
+    </label>
+    <label>
+      Genre
+      <select name="genre">
+        <option value="">All genres</option>
+        {% for genre in genres %}
+          <option value="{{ genre.slug }}" {% if filters.genre == genre.slug %}selected{% endif %}>{{ genre.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Sort by
+      <select name="sort">
+        <option value="popularity" {% if filters.sort == 'popularity' %}selected{% endif %}>Popularity</option>
+        <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Highest rated</option>
+        <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>Title, A–Z</option>
+      </select>
+    </label>
+    <button class="button" type="submit">Apply</button>
+  </form>
+
+  {% if catalogue.books %}
+    <div class="book-grid">
+      {% for book in catalogue.books %}
+        <article class="book-card">
+          {% if book.cover_image_url %}
+            <img class="book-cover" src="{{ book.cover_image_url }}" alt="Cover of {{ book.title }}">
+          {% else %}
+            <div class="book-cover book-cover-placeholder" aria-hidden="true"><span>{{ book.title[:1] }}</span><i>Libria editions</i></div>
+          {% endif %}
+          <div>
+            <p class="book-authors">{{ book.authors | map(attribute='name') | join(', ') or 'Unknown author' }}</p>
+            <h2><a href="{{ url_for('books.detail', book_id=book.id) }}">{{ book.title }}</a></h2>
+            <p class="book-meta">★ {{ '%.1f' | format(book.average_rating) }} · {{ book.rating_count }} rating{{ '' if book.rating_count == 1 else 's' }}</p>
+            <p class="book-genres">{{ book.genres | map(attribute='name') | join(' · ') }}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="empty-state">
+      <h2>No matching books yet</h2>
+      <p>Try a broader search or remove one of the filters.</p>
+      <a href="{{ url_for('books.catalogue') }}">Clear filters</a>
+    </section>
+  {% endif %}
+
+  {% if catalogue.total_pages > 1 %}
+    <nav class="pagination" aria-label="Catalogue pages">
+      {% if catalogue.has_previous %}
+        <a href="{{ url_for('books.catalogue', q=filters.query, scope=filters.scope, genre=filters.genre, sort=filters.sort, page=catalogue.page - 1) }}">Previous</a>
+      {% endif %}
+      <span>Page {{ catalogue.page }} of {{ catalogue.total_pages }}</span>
+      {% if catalogue.has_next %}
+        <a href="{{ url_for('books.catalogue', q=filters.query, scope=filters.scope, genre=filters.genre, sort=filters.sort, page=catalogue.page + 1) }}">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

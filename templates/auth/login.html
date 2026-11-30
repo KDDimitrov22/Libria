@@ -1,0 +1,21 @@
+{% extends "layouts/base.html" %}
+{% block title %}Sign in · Libria{% endblock %}
+{% block content %}
+  <section class="auth-card">
+    <p class="eyebrow">Welcome back</p>
+    <h1>Sign in to Libria</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {% for field in (form.email, form.password) %}
+        <div class="field">
+          {{ field.label }}
+          {{ field() }}
+          {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+      <div class="check-field">{{ form.remember_me() }} {{ form.remember_me.label }}</div>
+      {{ form.submit(class_='button') }}
+    </form>
+    <p>New to Libria? <a href="{{ url_for('auth.register') }}">Create an account</a>.</p>
+  </section>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "layouts/base.html" %}
+{% block title %}Dashboard · Libria{% endblock %}
+{% block content %}
+  <section class="dashboard-intro">
+    <div>
+      <p class="eyebrow">Your reading space</p>
+      <h1>Welcome back, {{ current_user.first_name or current_user.username }}.</h1>
+      <p>A quiet corner for the books you are drawn to and the ideas you want to return to.</p>
+    </div>
+    <a class="button button-light" href="{{ url_for('auth.profile') }}">Edit profile</a>
+  </section>
+  <section class="dashboard-grid">
+    <article class="dashboard-card dashboard-featured">
+      <p class="eyebrow">Start here</p>
+      <h2>Make your shelf your own.</h2>
+      <p>Add a few details about your reading life. The more you share, the more personal Libria can become.</p>
+      <a class="text-link" href="{{ url_for('auth.profile') }}">Complete your profile <span aria-hidden="true">&rarr;</span></a>
+    </article>
+    <article class="dashboard-card dashboard-stat"><span class="stat-icon" aria-hidden="true">&#9825;</span><strong>0</strong><span>Books saved</span></article>
+    <article class="dashboard-card dashboard-stat"><span class="stat-icon" aria-hidden="true">&#10022;</span><strong>0</strong><span>Reading moments</span></article>
+  </section>
+  <section class="dashboard-empty">
+    <p class="eyebrow">Your library is waiting</p>
+    <h2>Begin with a book that calls to you.</h2>
+    <p>Explore the catalogue, discover new voices, and slowly build the reading story that is yours alone.</p>
+    <a class="button" href="{{ url_for('books.catalogue') }}">Browse books</a>
+  </section>
+{% endblock %}
