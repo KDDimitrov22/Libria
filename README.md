@@ -108,8 +108,11 @@ and initial migration are already versioned in `migrations/`.
 2. **Core application (in progress):** authentication, protected profiles and
    catalogue search/filtering/sorting are complete; ratings and favourites
    follow through controller/service/repository flows.
-3. **Data and ML:** repeatable dataset import, exploration, baseline and
-   personalised recommendation models, and evaluation.
+3. **Data and ML:** the local Book-Crossing import, cleaning, exploratory
+   analysis, and split/export pipeline is implemented in
+   [`docs/data_pipeline.md`](docs/data_pipeline.md). A licensed source dataset
+   must be supplied locally; recommendation models and their evaluation remain
+   future work.
 4. **Computer vision:** upload validation, image preprocessing, OCR, CLIP-based
    matching and a user-confirmation flow.
 5. **Integration:** recommendation history, interest-profile updates and

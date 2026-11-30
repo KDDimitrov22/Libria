@@ -8,7 +8,11 @@ htmlcov/
 instance/
 static/uploads/*
 !static/uploads/.gitkeep
-ai/datasets/*
-!ai/datasets/.gitkeep
+ai/datasets/raw/*
+!ai/datasets/raw/.gitkeep
+ai/datasets/processed/*
+!ai/datasets/processed/.gitkeep
+ai/datasets/exports/*
+!ai/datasets/exports/.gitkeep
 ai/saved_models/*
 !ai/saved_models/.gitkeep
