@@ -101,6 +101,6 @@ def load_book_crossing(directory: str | Path) -> dict[str, pd.DataFrame]:
     paths = {
         "books": _find_csv(root, {"books", "bxbooks"}),
         "users": _find_csv(root, {"users", "bxusers"}),
-        "ratings": _find_csv(root, {"ratings", "bxratings"}),
+        "ratings": _find_csv(root, {"ratings", "bxratings", "bxbookratings"}),
     }
     return {name: _read_book_crossing_csv(path) for name, path in paths.items()}

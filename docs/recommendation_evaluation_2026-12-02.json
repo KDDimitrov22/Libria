@@ -1,0 +1,98 @@
+{
+  "environment": {
+    "python": "3.13.2",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scipy": "1.16.3",
+    "scikit_learn": "1.8.0"
+  },
+  "dataset": {
+    "name": "Book-Crossing",
+    "processed_books": 271064,
+    "raw_files": [
+      {
+        "name": "BX-Book-Ratings.csv",
+        "sha256": "f359084e5f350151b61f3d07acbe3c6ff0e2bd057d88901fa60507449d0e0e57"
+      },
+      {
+        "name": "BX-Users.csv",
+        "sha256": "33cfe23088cb9f857861f240553425f87372888c22edce59c94fd17fb97b1c82"
+      },
+      {
+        "name": "BX_Books.csv",
+        "sha256": "ce0eefc5821f75b3d69bc0f871182192e10572bc69c61c692418ba2e0137e80c"
+      }
+    ],
+    "test_interactions": 105049,
+    "train_interactions": 821092,
+    "validation_interactions": 105049
+  },
+  "protocol": {
+    "candidate_catalogue": "full processed book catalogue; each user's training interactions excluded",
+    "cohort_sampling": "uniform seeded sample capped at 500 users with at least one explicitly positive holdout; None means all eligible users",
+    "k": 10,
+    "seed": 42,
+    "split": "seeded per-user random holdout; source has no timestamps",
+    "test_data": "test.csv evaluated once after weight selection",
+    "training_data": "train.csv only",
+    "weight_selection": "maximum validation NDCG@K; fixed deterministic grid"
+  },
+  "test": {
+    "collaborative": {
+      "coverage_at_k": 0.0016490570492577398,
+      "diversity": 0.8646127120453027,
+      "evaluated_users": 500.0,
+      "map_at_k": 0.008234722222222223,
+      "ndcg_at_k": 0.011278255780258813,
+      "precision_at_k": 0.0026,
+      "recall_at_k": 0.0185
+    },
+    "content": {
+      "coverage_at_k": 0.013269928872886107,
+      "diversity": 0.5295449086787501,
+      "evaluated_users": 500.0,
+      "map_at_k": 0.018495238095238092,
+      "ndcg_at_k": 0.02702838954637418,
+      "precision_at_k": 0.0074,
+      "recall_at_k": 0.04225155195681511
+    },
+    "hybrid": {
+      "coverage_at_k": 0.011406900215447274,
+      "diversity": 0.6037498722279803,
+      "evaluated_users": 500.0,
+      "map_at_k": 0.01993666666666667,
+      "ndcg_at_k": 0.030526847105218434,
+      "precision_at_k": 0.008400000000000001,
+      "recall_at_k": 0.05364628879892038
+    },
+    "popularity": {
+      "coverage_at_k": 6.271581619101024e-05,
+      "diversity": 0.6627283759200078,
+      "evaluated_users": 500.0,
+      "map_at_k": 0.0006666666666666666,
+      "ndcg_at_k": 0.001,
+      "precision_at_k": 0.0002,
+      "recall_at_k": 0.002
+    }
+  },
+  "test_cohort": {
+    "eligible_users": 11517.0,
+    "evaluated_users": 500.0
+  },
+  "validation": {
+    "best_hybrid_metrics": {
+      "coverage_at_k": 0.011237198595165717,
+      "diversity": 0.5943212862989558,
+      "evaluated_users": 500.0,
+      "map_at_k": 0.029147619047619047,
+      "ndcg_at_k": 0.036856058908090246,
+      "precision_at_k": 0.0074,
+      "recall_at_k": 0.05019047619047619
+    },
+    "chosen_hybrid_weights": {
+      "collaborative": 0.4,
+      "content": 0.4,
+      "popularity": 0.19999999999999996
+    }
+  }
+}
