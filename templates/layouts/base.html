@@ -17,6 +17,7 @@
         <div class="navigation-links">
           <a href="{{ url_for('books.catalogue') }}">Catalogue</a>
           {% if current_user.is_authenticated %}
+            <a href="{{ url_for('recognition.scan') }}">Identify a book</a>
             <a href="{{ url_for('auth.dashboard') }}">Dashboard</a>
             <a href="{{ url_for('auth.profile') }}">Profile</a>
             <form action="{{ url_for('auth.logout') }}" method="post">

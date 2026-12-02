@@ -1,0 +1,13 @@
+# Identifying a book cover
+
+Install the base requirements and then run `python -m pip install -r requirements-recognition.txt` in a PaddlePaddle-supported CPU Python environment. Apply the existing database migration and populate the Libria database with books and authors. Offline Book-Crossing CSV exports are separate from the live catalogue. Sign in and open **Identify a book**. Mobile browsers can open the rear camera from the camera field.
+
+Warm the English OCR models with `python -c "from ai.computer_vision.readers import _engine; _engine()"` before a demonstration. First use requires model downloads or a populated Paddle model cache. The application uses PaddleOCR 3.x text lines and recognition scores. See the [PaddleOCR pipeline documentation](https://www.paddleocr.ai/v3.3.0/en/version3.x/pipeline_usage/OCR.html).
+
+JPEG and PNG headers, dimensions and byte size are checked before full decoding. EXIF orientation is applied and the long edge is capped at 1800 pixels. OpenCV locally enhances grayscale contrast. Barcode decoding uses the color image via ZXing or OpenCV's barcode detector. ISBN checksums and the 978/979 prefix distinguish book identifiers from other retail barcodes.
+
+Matching searches the local catalogue. No remote metadata credentials or API requests are required. The search compares OCR lines and adjacent lines with edition titles, authors and publishers. Exact validated ISBN matches rank first. Otherwise the ranking weights title, author and publisher text similarity at 72%, 24% and 4%. The score describes agreement with catalogue fields and has no probability calibration. Up to five candidates are shown, including editions with the same title. Glare, unusual layouts, cropped text, unsupported scripts and missing catalogue editions can prevent identification. Fuzzy search scans catalogue metadata in batches and is intended for a modest demonstration catalogue.
+
+Images are discarded after processing. History retains an opaque generated reference, OCR text, candidate metadata and the user's confirmation. Confirmation links the scan to an edition without modifying reading preferences. CLIP matching is deferred pending trials on labelled photographs.
+
+Run `python -m pytest tests/functional/test_recognition.py` with vision dependencies installed. The generated cover fixture exercises decoding and the confirmation workflow with controlled OCR text. Real-cover accuracy requires labelled photographs and installed OCR models.
