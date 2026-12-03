@@ -47,7 +47,7 @@ class BookRepository:
             select(Book)
             .where(Book.id.in_(select(identifier_subquery.c.id)))
             .options(selectinload(Book.authors), selectinload(Book.genres))
-            .order_by(*self._order_by(sort))
+            .order_by(*self._order_by(sort), Book.id)
             .offset((page - 1) * per_page)
             .limit(per_page)
         )

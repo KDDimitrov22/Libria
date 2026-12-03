@@ -45,11 +45,16 @@ def recognize(data, user_id):
     return scan, warnings
 
 
-def confirm(scan_id, book_id, user_id):
-    scan = db.session.scalar(select(Scan).where(Scan.id == scan_id, Scan.user_id == user_id)
-                             .with_for_update())
+def get_scan(scan_id, user_id, *, for_update=False):
+    query = select(Scan).where(Scan.id == scan_id, Scan.user_id == user_id)
+    scan = db.session.scalar(query.with_for_update() if for_update else query)
     if scan is None:
         raise LookupError
+    return scan
+
+
+def confirm(scan_id, book_id, user_id):
+    scan = get_scan(scan_id, user_id, for_update=True)
     match = next((row for row in scan.candidates if row["id"] == book_id), None)
     if not match or (scan.is_confirmed and scan.matched_book_id != book_id):
         raise ValueError("Choose a candidate from this scan.")
@@ -60,3 +65,4 @@ def confirm(scan_id, book_id, user_id):
     scan.confidence = match["score"]
     scan.is_confirmed = True
     db.session.commit()
+    return scan

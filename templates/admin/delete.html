@@ -1,0 +1,9 @@
+{% extends "layouts/base.html" %}
+{% block title %}Delete {{ label }} · Libria{% endblock %}
+{% block content %}
+<section class="auth-card"><h1>Delete {{ label }}?</h1>
+<p>Deleting <strong>{{ name }}</strong> permanently removes this catalogue entry{% if kind == 'books' %} and its reader ratings and shelf entries{% endif %}.</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="detail-actions"><button class="button">Delete {{ label }}</button><a href="{{ url_for('admin.entries', kind=kind) }}">Cancel</a></div>
+</form></section>
+{% endblock %}

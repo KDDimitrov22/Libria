@@ -1,0 +1,5 @@
+{% extends "layouts/base.html" %}{% from "components/shelves.html" import recommendations %}
+{% block title %}Recommendations · Libria{% endblock %}
+{% block content %}<h1>Recommended for you</h1>
+<p><a href="?limit=5">Top 5</a> · <a href="?limit=10">Top 10</a> · <a href="{{ url_for('auth.profile') }}">Reading preferences</a></p>
+{{ recommendations(picks, error) }}{% endblock %}

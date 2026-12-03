@@ -1,0 +1,23 @@
+{% extends "layouts/base.html" %}
+{% block title %}Manage {{ kind }} · Libria{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.index') }}">Administration</a>
+<header class="catalogue-heading"><h1>Manage {{ kind }}</h1><a class="button" href="{{ url_for('admin.edit', kind=kind) }}">Add {{ label }}</a></header>
+<form method="get" class="detail-actions"><label class="field">Search {{ kind }}<input type="search" name="q" value="{{ q }}" maxlength="150"></label><button class="button">Search</button></form>
+{% for entry in page.items %}
+  {% set name = entry.title if kind == 'books' else entry.name %}
+  <article class="dashboard-card">
+    <h2>{{ name }}</h2>
+    {% if kind == 'books' and entry.isbn %}<p>ISBN {{ entry.isbn }}</p>{% endif %}
+    <div class="detail-actions"><a href="{{ url_for('admin.edit', kind=kind, identifier=entry.id) }}" aria-label="Edit {{ name }}">Edit</a>
+    <a href="{{ url_for('admin.remove', kind=kind, identifier=entry.id) }}" aria-label="Delete {{ name }}">Delete</a></div>
+  </article>
+{% else %}<p class="empty-state">No {{ kind }} found.</p>{% endfor %}
+{% if page.pages > 1 %}
+<nav class="pagination" aria-label="Page navigation">
+  {% if page.has_prev %}<a href="{{ url_for('admin.entries', kind=kind, page=page.prev_num, q=q) }}">Previous</a>{% endif %}
+  <span>Page {{ page.page }} of {{ page.pages }}</span>
+  {% if page.has_next %}<a href="{{ url_for('admin.entries', kind=kind, page=page.next_num, q=q) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

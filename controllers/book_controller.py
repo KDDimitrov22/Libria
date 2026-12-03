@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from flask import Blueprint, abort, render_template, request
+from flask_login import current_user
+from services.reader_service import ReaderService
 
 from services.book_service import BookNotFoundError, BookService
 
@@ -41,5 +43,10 @@ def detail(book_id: int):
         book = BookService().get_book(book_id)
     except BookNotFoundError:
         abort(404)
-    return render_template("books/detail.html", book=book)
+    state = None
+    if current_user.is_authenticated:
+        reader = ReaderService()
+        reader.record_view(current_user.id, book.id)
+        state = reader.book_state(current_user.id, book.id)
+    return render_template("books/detail.html", book=book, state=state)
 

@@ -1,8 +1,12 @@
 # Libria
 
-Libria is an intelligent book-discovery platform. It currently includes the
-Phase 1 application/persistence foundation and the first two Phase 2 slices:
-reader registration/profile management plus searchable catalogue browsing.
+The [mobile API guide](docs/mobile_api.md) covers the versioned JSON endpoints,
+device authentication, example requests and Flutter connection settings.
+The [OpenAPI contract](docs/openapi.json) is also served at `/api/v1/openapi.json`.
+
+Libria is a Flask application for discovering books, managing personal shelves,
+and identifying physical editions from cover photographs. The web interface
+uses the PostgreSQL catalogue for browsing, recommendations and scan matching.
 
 ## Architecture
 
@@ -10,8 +14,8 @@ The application uses an MVC structure extended with a service and repository
 layer:
 
 - `controllers/` translates HTTP requests into application actions.
-- `services/` will own business workflows and transactions.
-- `repositories/` will own database queries, keeping SQLAlchemy out of routes.
+- `services/` owns business workflows and transactions.
+- `repositories/` owns database queries, keeping SQLAlchemy out of routes.
 - `models/` owns the relational schema and ORM relationships.
 - `ai/` is deliberately isolated from web code for future training and
   inference modules.
@@ -75,8 +79,8 @@ pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
-Set `SECRET_KEY` and `DATABASE_URL` in `.env`, then apply the committed initial
-migration:
+Set `SECRET_KEY` and `DATABASE_URL` in `.env`, then apply the committed
+migrations:
 
 ```powershell
 $env:FLASK_APP = "app:create_app"
@@ -101,36 +105,44 @@ When a later model change is ready, generate a new revision with
 `flask db upgrade`. Do not run `flask db init` again: the Alembic environment
 and initial migration are already versioned in `migrations/`.
 
-## Roadmap
+## Using the Phase 5 interface
 
-1. **Foundation (complete):** Flask factory, configuration, migrations,
-   initial relational schema and tests.
-2. **Core application (in progress):** authentication, protected profiles and
-   catalogue search/filtering/sorting are complete; ratings and favourites
-   follow through controller/service/repository flows.
-3. **Data and ML (Phase 3):** the local Book-Crossing import, cleaning,
-   exploratory analysis, split/export pipeline, popularity, TF-IDF content,
-   TruncatedSVD collaborative, and configurable hybrid recommendation models
-   are implemented. See [`docs/data_pipeline.md`](docs/data_pipeline.md) and
-   [`docs/recommendation_engine.md`](docs/recommendation_engine.md). A licensed
-   source dataset must be supplied locally before the evaluation command can
-   produce real metrics.
-4. **Computer vision:** upload validation, image preprocessing, OCR, CLIP-based
-   matching and a user-confirmation flow.
-5. **Integration:** recommendation history, interest-profile updates and
-   recognition-to-interaction workflows.
-6. **Quality and delivery:** end-to-end tests, performance evaluation,
-   diagrams and final documentation.
+After applying the migrations, launch from PowerShell with the project interpreter.
 
-## Foreseeable technical considerations
+```powershell
+.\.venv\Scripts\python -m flask --app app run
+```
 
-- PostgreSQL is required because production migrations and query behaviour need
-  to be validated on the target database; SQLite is test-only.
-- Recommendation metrics require chronological train/validation/test splits to
-  prevent interaction leakage.
-- CLIP and PaddleOCR add substantial model downloads and platform-specific
-  dependencies. They will be optional, lazy-loaded Phase 4 dependencies rather
-  than part of the basic web server install.
-- OCR and visual matching can be ambiguous. Phase 4 will retain candidates and
-  confidence scores, then require user confirmation before recording a positive
-  interest signal.
+Open the catalogue from the landing page. Register a reader, open a book,
+choose a reading status, and save a rating or favourite. The dashboard shows
+reading progress, recently viewed books and five recommendations. The
+recommendations page supports five or ten picks and explains each selection.
+Profile preferences control genres, favourite authors and recommendation weighting.
+The balanced preset uses the Phase 3 validation weights. Other presets express
+reader preferences. Models are fitted on demand for a demonstration-sized catalogue.
+
+The local demo catalogue can be populated from the processed Book-Crossing
+files with the command below. It selects twelve editions including The Hobbit,
+applies editorial genre labels, and divides positive source ratings by two to
+convert the ten-point scale to a five-point scale.
+Repeated imports skip existing ISBNs. The importer stores aggregate counts and
+means. Collaborative filtering draws on individual ratings submitted in Libria.
+
+```powershell
+.\.venv\Scripts\python -m flask --app app main demo-catalogue
+```
+
+A local operator can grant catalogue administration to an existing account
+using the following command, replacing USERNAME with its registered username.
+
+```powershell
+.\.venv\Scripts\python -m flask --app app admin grant USERNAME
+```
+
+Administrators can edit books, authors and genres and inspect system counts at
+`/admin/`. Readers can upload a photograph at `/recognition`, review the
+candidates, and confirm the edition before choosing any shelf actions.
+
+See the [data pipeline](docs/data_pipeline.md), [recommendation experiments](docs/recommendation_engine.md)
+and [Windows CPU recognition setup](docs/book_recognition.md) for dataset,
+model and optional OCR test instructions.

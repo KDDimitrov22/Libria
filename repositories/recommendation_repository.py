@@ -6,7 +6,7 @@ import pandas as pd
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from models.book import Book
+from models.book import Book, book_authors
 from models.favorite import Favorite
 from models.rating import Rating
 from models.reading_history import ReadingHistory, ReadingStatus
@@ -48,6 +48,15 @@ class RecommendationRepository:
         """Return explicit rating events; these are the collaborative observations."""
         rows = self._session.execute(select(Rating.user_id, Rating.book_id, Rating.score)).all()
         return pd.DataFrame(rows, columns=["user_id", "book_id", "rating"])
+
+    def by_authors(self, author_ids):
+        return set(self._session.scalars(select(book_authors.c.book_id).where(
+            book_authors.c.author_id.in_(author_ids))))
+
+    def books_by_id(self, ids):
+        books = self._session.scalars(select(Book).where(Book.id.in_(ids))
+                                      .options(selectinload(Book.authors)))
+        return {book.id: book for book in books}
 
     def positive_book_ids(self, user_id: int) -> set[int]:
         """Return strong explicit signals: favourites and ratings of four or five."""

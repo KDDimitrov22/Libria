@@ -35,9 +35,12 @@ class ContentRecommender:
         if self._books.empty:
             raise ValueError("books must contain at least one catalogue item.")
         documents = self._books.apply(self._document, axis=1)
-        if not documents.str.strip().any():
-            documents = pd.Series(["unknown book"] * len(self._books))
-        self._matrix = self._vectorizer.fit_transform(documents)
+        analyze = self._vectorizer.build_analyzer()
+        if any(analyze(document) for document in documents):
+            self._matrix = self._vectorizer.fit_transform(documents)
+        else:
+            from scipy.sparse import csr_matrix
+            self._matrix = csr_matrix((len(documents), 1))
         self._book_ids = self._books["book_id"].tolist()
         self._id_to_index = {book_id: index for index, book_id in enumerate(self._book_ids)}
         return self

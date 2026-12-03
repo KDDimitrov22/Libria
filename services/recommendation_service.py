@@ -35,7 +35,7 @@ class RecommendationService:
         self._repository = repository or RecommendationRepository(db.session)
         self._weights = weights
 
-    def recommend_for_user(self, user_id: int, limit: int = 10) -> list[RecommendedBook]:
+    def recommend_for_user(self, user_id: int, limit: int = 10, *, author_ids=()) -> list[RecommendedBook]:
         """Return five or ten distinct books, falling back gracefully for new users."""
         if limit not in {5, 10}:
             raise ValueError("limit must be either 5 or 10.")
@@ -45,7 +45,11 @@ class RecommendationService:
         interactions = self._repository.ratings_frame()
         if interactions.empty:
             interactions = interactions.reindex(columns=["user_id", "book_id", "rating"])
-        recommender = HybridRecommender(weights=self._weights).fit(books, interactions)
+        recommender = HybridRecommender(weights=self._weights).fit(
+            books, interactions, use_catalogue_aggregates=True
+        )
+        if author_ids:
+            recommender.favorite_author_books = self._repository.by_authors(author_ids)
         recommendations = recommender.recommend(
             user_id=user_id,
             liked_book_ids=self._repository.positive_book_ids(user_id),

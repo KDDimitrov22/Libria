@@ -20,8 +20,7 @@
       </dl>
       <div class="detail-actions">
         {% if current_user.is_authenticated %}
-          <span class="button button-disabled" aria-disabled="true">Save to library</span>
-          <span class="action-hint">Reading actions arrive in the next update.</span>
+          {% include "books/reading_actions.html" %}
         {% else %}
           <a class="button" href="{{ url_for('auth.login', next=request.path) }}">Sign in to save</a>
         {% endif %}

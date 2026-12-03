@@ -1,0 +1,13 @@
+{% macro shelf(books, empty='No books here yet.') %}
+<ul class="shelf">{% for book in books %}
+<li><a href="{{ url_for('books.detail', book_id=book.id) }}">{{ book.title }}</a>
+<small>{{ book.authors|map(attribute='name')|join(', ') }}</small></li>
+{% else %}<li>{{ empty }}</li>{% endfor %}</ul>
+{% endmacro %}
+{% macro recommendations(picks, error) %}
+{% if error %}<p role="status">{{ error }}</p>{% endif %}
+<ol class="shelf">{% for book, reason in picks %}
+<li><a href="{{ url_for('books.detail', book_id=book.id) }}">{{ book.title }}</a>
+<small>{{ reason }}</small></li>
+{% else %}<li>No new books to recommend yet. <a href="{{ url_for('books.catalogue') }}">Browse the catalogue</a></li>{% endfor %}</ol>
+{% endmacro %}

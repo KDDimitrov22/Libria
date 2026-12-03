@@ -1,37 +1,31 @@
-{% extends "layouts/base.html" %}
-
+{% extends "layouts/base.html" %}{% from "components/shelves.html" import shelf %}
 {% block content %}
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">Your next chapter awaits</p>
-      <h1>Find books that linger long after the last page.</h1>
-      <p class="hero-lede">Libria brings a calmer, more personal approach to discovering stories worth keeping close.</p>
-      <div class="hero-actions">
-        {% if current_user.is_authenticated %}
-          <a class="button" href="{{ url_for('auth.dashboard') }}">Open my library</a>
-        {% else %}
-          <a class="button" href="{{ url_for('auth.register') }}">Begin your reading journey</a>
-          <a class="text-link" href="{{ url_for('books.catalogue') }}">Explore the catalogue <span aria-hidden="true">&rarr;</span></a>
-        {% endif %}
+<section class="hero"><div class="hero-copy"><p class="eyebrow">Libria · Book discovery</p>
+<h1>Find your next good book.</h1>
+<p class="hero-lede">Explore the catalogue, keep a personal shelf, and discover books through the authors and stories you love.</p>
+<div class="hero-actions"><a class="button" href="{{ url_for('books.catalogue') }}">Explore books</a>
+{% if current_user.is_authenticated %}<a class="text-link" href="{{ url_for('auth.dashboard') }}">My dashboard</a>
+{% else %}<a class="text-link" href="{{ url_for('auth.register') }}">Create an account</a>{% endif %}</div></div>
+<div class="hero-art" aria-hidden="true"><div class="hero-sun"></div><div class="hero-book hero-book-back"></div><div class="hero-book hero-book-middle"></div><div class="hero-book hero-book-front"><span>LIBRIA</span><i></i><b>The reader’s<br>companion</b></div></div></section>
+<section class="reading-section" aria-labelledby="featured-title">
+  <div class="section-heading"><h2 id="featured-title">Featured books</h2>
+    <a class="text-link" href="{{ url_for('books.catalogue') }}">View catalogue &rarr;</a></div>
+  <div class="featured-editions">
+    {% for book in featured %}
+    <a class="featured-edition" href="{{ url_for('books.detail', book_id=book.id) }}">
+      {% if book.cover_image_url %}
+      <img src="{{ book.cover_image_url }}" loading="lazy" alt="">
+      {% else %}
+      <div class="jacket" aria-hidden="true">
+        <small>{{ book.genres | map(attribute='name') | join(' / ') }}</small>
+        <em>{{ book.title }}</em>
+        <span>{{ book.authors | map(attribute='name') | join(', ') }}</span>
       </div>
-      <div class="hero-note"><span aria-hidden="true">&#10022;</span> A considered space for curious readers</div>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-      <div class="hero-sun"></div>
-      <div class="hero-book hero-book-back"></div>
-      <div class="hero-book hero-book-middle"></div>
-      <div class="hero-book hero-book-front"><span>LIBRIA</span><i></i><b>A room<br>of one's<br>own</b></div>
-      <div class="hero-leaf leaf-one"></div><div class="hero-leaf leaf-two"></div>
-    </div>
-  </section>
-  <section class="value-strip" aria-label="Libria features">
-    <div><span class="value-number">01</span><h2>Discover</h2><p>Browse a growing catalogue by author, genre, or mood.</p></div>
-    <div><span class="value-number">02</span><h2>Remember</h2><p>Keep the books that move you in one personal space.</p></div>
-    <div><span class="value-number">03</span><h2>Belong</h2><p>Shape a library that feels distinctly like your own.</p></div>
-  </section>
-  <section class="home-quote">
-    <p class="eyebrow">The Libria way</p>
-    <blockquote>“A book is a dream that you hold in your hand.”</blockquote>
-    <p class="quote-attribution">A small invitation to keep looking.</p>
-  </section>
+      {% endif %}
+      <h3>{{ book.title }}</h3>
+      <p>{{ book.authors | map(attribute='name') | join(', ') }}</p>
+    </a>
+    {% else %}<p>The catalogue is waiting for its first books.</p>{% endfor %}
+  </div>
+</section>
 {% endblock %}

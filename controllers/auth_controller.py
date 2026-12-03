@@ -9,6 +9,8 @@ from flask_login import current_user, login_required, login_user, logout_user
 
 from forms.auth_forms import LoginForm, ProfileForm, RegistrationForm
 from services.auth_service import AuthenticationError, AuthService, DuplicateAccountError
+from services.reader_service import ReaderService
+from services.discovery_service import recommendations_for_display
 
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
@@ -69,7 +71,10 @@ def logout():
 @login_required
 def dashboard():
     """Show the initial protected reader dashboard."""
-    return render_template("profile/dashboard.html")
+    reader = ReaderService()
+    picks, error = recommendations_for_display(current_user.id, 5)
+    return render_template("profile/dashboard.html", picks=picks, error=error,
+                           recent=reader.recent(current_user.id), library=reader.library(current_user.id))
 
 
 @auth_bp.route("/profile", methods=["GET", "POST"])
@@ -90,7 +95,10 @@ def profile():
         else:
             flash("Your profile has been updated.", "success")
             return redirect(url_for("auth.profile"))
-    return render_template("profile/edit.html", form=form)
+    reader = ReaderService()
+    genres, authors = reader.preference_choices()
+    return render_template("profile/edit.html", form=form, genres=genres, authors=authors,
+                           prefs=reader.preferences(current_user.id), library=reader.library(current_user.id))
 
 
 def _safe_next_url() -> str | None:

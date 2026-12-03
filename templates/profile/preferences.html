@@ -1,0 +1,10 @@
+<section class="reading-section"><h2>Reading preferences</h2><form method="post" action="{{ url_for('reader.preferences') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% for label,field,choices,selected in [('Preferred genres','genre_ids',genres,prefs.genre_ids),('Favourite authors','author_ids',authors,prefs.author_ids)] %}
+<fieldset><legend>{{ label }}</legend><div class="choices">{% for item in choices %}
+<label><input name="{{ field }}" type="checkbox" value="{{ item.id }}" {% if item.id in selected %}checked{% endif %}> {{ item.name }}</label>
+{% else %}<p>No choices in the catalogue yet.</p>{% endfor %}</div></fieldset>{% endfor %}
+<label>Recommendation preference <select name="mode">{% for key,label in [('balanced','Balanced'),('content','Similar themes and authors'),('collaborative','Readers with similar tastes'),('popularity','Popular books')] %}
+<option value="{{ key }}" {% if key == prefs.mode %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+<button class="button">Save preferences</button></form></section>
+<section class="reading-section"><h2>Reading history</h2>{{ shelf(library.read, "Completed books will appear here.") }}</section>

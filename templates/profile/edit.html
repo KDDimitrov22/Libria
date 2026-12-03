@@ -1,4 +1,5 @@
 {% extends "layouts/base.html" %}
+{% from "components/shelves.html" import shelf %}
 {% block title %}Profile · Libria{% endblock %}
 {% block content %}
   <section class="auth-card">
@@ -16,4 +17,5 @@
       {{ form.submit(class_='button') }}
     </form>
   </section>
+  {% include "profile/preferences.html" %}
 {% endblock %}

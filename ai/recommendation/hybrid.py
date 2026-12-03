@@ -40,11 +40,13 @@ class HybridRecommender:
         self.content = ContentRecommender()
         self.collaborative = CollaborativeRecommender()
         self._book_ids: list[BookId] = []
+        self.favorite_author_books: set[BookId] = set()
 
-    def fit(self, books: pd.DataFrame, interactions: pd.DataFrame) -> "HybridRecommender":
+    def fit(self, books: pd.DataFrame, interactions: pd.DataFrame, *,
+            use_catalogue_aggregates: bool = False) -> "HybridRecommender":
         """Train every component from the passed training split only."""
         self._book_ids = books["book_id"].tolist()
-        self.popularity.fit(books, interactions)
+        self.popularity.fit(books, None if use_catalogue_aggregates else interactions)
         self.content.fit(books)
         self.collaborative.fit(interactions, self._book_ids)
         return self
@@ -54,7 +56,10 @@ class HybridRecommender:
         excluded_set = set(excluded)
         candidates = [book_id for book_id in self._book_ids if book_id not in excluded_set]
         popularity = normalize_scores(self.popularity.score_all(preferred_genres), candidates)
-        content = normalize_scores(self.content.score_all(liked_book_ids, preferred_genres), candidates)
+        affinity = self.content.score_all(liked_book_ids, preferred_genres)
+        for book_id in self.favorite_author_books.intersection(affinity):
+            affinity[book_id] += 0.25
+        content = normalize_scores(affinity, candidates)
         collaborative = normalize_scores(self.collaborative.score_all(user_id), candidates)
         components = {
             book_id: {"popularity": popularity[book_id], "content": content[book_id], "collaborative": collaborative[book_id]}
@@ -77,8 +82,12 @@ class HybridRecommender:
         ]
 
     def _explanation(self, book_id: BookId, components: dict[str, float], liked_book_ids: Iterable[BookId]) -> str:
-        source = max(components, key=components.get)
+        if not any(score * getattr(self.weights, key) for key, score in components.items()):
+            return "A catalogue discovery while your reading profile grows."
+        source = max(components, key=lambda key: components[key] * getattr(self.weights, key))
         if source == "content" and components[source] > 0:
+            if book_id in self.favorite_author_books:
+                return "Written by one of your favourite authors."
             return self.content.explanation(book_id, liked_book_ids)
         if source == "collaborative" and components[source] > 0:
             return "Readers with similar rating patterns also enjoyed this book."

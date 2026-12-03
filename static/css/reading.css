@@ -1,0 +1,27 @@
+.reading-section {padding:1.75rem 0;border-bottom:1px solid var(--beige)}
+.shelf {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1rem;padding:0;list-style:none}
+.shelf li {background:var(--paper);border:1px solid var(--beige);padding:1.1rem;overflow-wrap:anywhere}
+.shelf a {color:var(--forest);font-weight:bold;font-size:1.08rem}
+.shelf small {display:block;margin-top:.5rem;color:var(--muted);font: .92rem/1.5 var(--sans)}
+.reader-actions {display:grid;gap:1rem}.reader-actions form {display:flex;flex-wrap:wrap;align-items:end;gap:.65rem}
+.reader-actions select,.reading-section select {display:block;padding:.5rem;margin:.5rem 0 0}
+.choices {display:flex;flex-wrap:wrap;gap:.6rem 1rem;max-height:16rem;overflow:auto}
+.reading-section fieldset {margin:1rem 0;padding:1rem;border:1px solid var(--beige)}
+:focus-visible {outline:3px solid #916b25;outline-offset:3px}
+.section-heading {display:flex;align-items:baseline;justify-content:space-between;gap:1rem}
+.featured-editions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:1.75rem}
+.featured-edition {min-width:0;text-decoration:none}
+.featured-edition h3 {margin:.8rem 0 .1rem;line-height:1.2}
+.featured-edition p {margin:0;color:var(--muted)}
+.featured-edition img,.jacket {width:100%;height:17rem;object-fit:contain}
+.jacket {display:flex;flex-direction:column;justify-content:space-between;padding:1.35rem 1.65rem;
+  background:#284b40;color:#fff4d5;border-left:7px double #fff4d566}
+.jacket small,.jacket span {font:600 .75rem/1.5 var(--sans);letter-spacing:.06em}
+.jacket small {text-transform:uppercase}
+.jacket em {display:block;border-block:1px solid currentColor;padding:.8rem 0;font-size:1.7rem;line-height:1.14}
+.featured-edition:nth-child(4n+2) .jacket {background:#724b40}
+.featured-edition:nth-child(4n+3) .jacket {background:#c9b991;color:#27372e}
+.featured-edition:nth-child(4n+4) .jacket {background:#334653}
+.hero-art,.hero-sun,.hero-book {animation:none}
+.skip {position:absolute;left:-100vw}.skip:focus {left:1rem;top:.5rem;background:white;padding:.5rem;z-index:10}
+@media(max-width:850px){.navigation {flex-wrap:wrap;padding:1rem 0}.navigation-links {flex-wrap:wrap}.navigation-links a:nth-child(n+3):not(.button) {display:inline-block}}
