@@ -1,6 +1,6 @@
 # Install alongside requirements.txt in a supported CPU environment.
 paddlepaddle>=3.0,<4
-paddleocr>=3.3,<4
+paddleocr==3.3.2
 opencv-contrib-python>=4.10,<5
 Pillow>=10
 zxing-cpp>=2.2,<4

@@ -15,14 +15,19 @@ def _engine():
 _lock = Lock()
 
 
-def read_lines(image):
+def read_scored_lines(image):
+    """Return accepted OCR lines with the CPU model's per-line scores."""
     with _lock:
         rows = []
         for page in _engine().predict(image):
             for line, score in zip(page["rec_texts"], page["rec_scores"]):
                 if score >= 0.45 and line.strip():
-                    rows.append(line.strip()[:160])
+                    rows.append((line.strip()[:160], float(score)))
         return rows[:40]
+
+
+def read_lines(image):
+    return [text for text, _ in read_scored_lines(image)]
 
 
 def isbn13(value: str) -> str | None:

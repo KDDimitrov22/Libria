@@ -1,5 +1,32 @@
 # Identifying a book cover
 
+## Windows CPU verification
+
+Use a 64-bit Windows Python environment. From the project root in a network-enabled
+PowerShell session, run the following using the same interpreter for every step.
+The recognition requirements select PaddleOCR 3.3.2, whose general OCR pipeline
+exposes the text and per-line scores used here. Local compatibility requires a
+successful model load and inference.
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+& $python -m pip install -r requirements.txt -r requirements-recognition.txt
+& $python -m pip check
+& $python -c "import paddle, paddleocr; print(paddle.__version__, paddleocr.__version__); paddle.set_device('cpu'); paddle.utils.run_check()"
+& $python -c "from ai.computer_vision.readers import _engine; _engine()"
+$env:LIBRIA_HOBBIT_COVER = (Resolve-Path '.\hobbit-front.jpg').Path
+& $python -m pytest -q -s tests/integration/test_live_cover.py
+```
+
+Allow the initial model download to finish. On an offline machine, prepare
+a wheelhouse on matching Windows/Python with `pip download -r requirements.txt
+-r requirements-recognition.txt -d wheelhouse`, install with
+`--no-index --find-links wheelhouse`, and transfer the model cache populated
+by the warm-up step. The test expects the front of the Ballantine edition of
+The Hobbit (ISBN 0345272579). It uses an isolated catalogue with another
+Hobbit edition so reader confirmation resolves the edition. Capture pytest
+output to retain the observed text, diagnostic scores, candidates and selection.
+
 Install the base requirements and then run `python -m pip install -r requirements-recognition.txt` in a PaddlePaddle-supported CPU Python environment. Apply the existing database migration and populate the Libria database with books and authors. Offline Book-Crossing CSV exports are separate from the live catalogue. Sign in and open **Identify a book**. Mobile browsers can open the rear camera from the camera field.
 
 Warm the English OCR models with `python -c "from ai.computer_vision.readers import _engine; _engine()"` before a demonstration. First use requires model downloads or a populated Paddle model cache. The application uses PaddleOCR 3.x text lines and recognition scores. See the [PaddleOCR pipeline documentation](https://www.paddleocr.ai/v3.3.0/en/version3.x/pipeline_usage/OCR.html).
