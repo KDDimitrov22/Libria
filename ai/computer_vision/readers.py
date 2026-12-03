@@ -8,7 +8,8 @@ from threading import Lock
 def _engine():
     from paddleocr import PaddleOCR
 
-    return PaddleOCR(lang="en", device="cpu", use_doc_unwarping=False,
+    # Paddle 3.3 on Windows cannot execute the detector's oneDNN PIR attributes.
+    return PaddleOCR(lang="en", device="cpu", enable_mkldnn=False, use_doc_unwarping=False,
                      use_doc_orientation_classify=True, use_textline_orientation=True)
 
 
