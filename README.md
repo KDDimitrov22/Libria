@@ -1,5 +1,8 @@
 # Libria
 
+The [Flutter iOS application](mobile/README.md) includes setup, device testing
+and Codemagic build instructions.
+
 The [mobile API guide](docs/mobile_api.md) covers the versioned JSON endpoints,
 device authentication, example requests and Flutter connection settings.
 The [OpenAPI contract](docs/openapi.json) is also served at `/api/v1/openapi.json`.

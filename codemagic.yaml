@@ -1,0 +1,56 @@
+workflows:
+  libria-ios-simulator:
+    name: Libria iOS simulator
+    instance_type: mac_mini_m2
+    working_directory: mobile
+    environment:
+      flutter: 3.38.9
+      xcode: 26.2
+      groups:
+        - libria_backend
+    scripts:
+      - name: Validate backend configuration
+        script: |
+          case "$LIBRIA_API_URL" in https://*/api/v1) ;; *) echo "Set LIBRIA_API_URL to an HTTPS endpoint ending in /api/v1"; exit 1 ;; esac
+      - name: Resolve packages and verify Flutter client
+        script: |
+          flutter pub get --enforce-lockfile
+          flutter analyze
+          flutter test
+      - name: Build simulator application
+        script: |
+          flutter build ios --simulator --debug --dart-define="LIBRIA_API_URL=$LIBRIA_API_URL"
+          ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app build/libria-simulator.zip
+      - name: Launch Libria on an iPhone simulator
+        script: |
+          set -eu
+          DEVICE=$(xcrun simctl list devices available --json | python3 -c 'import json,sys; print(next(d["udid"] for runtime,devices in json.load(sys.stdin)["devices"].items() if ".iOS-" in runtime for d in devices if d["name"].startswith("iPhone")))')
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl install "$DEVICE" build/ios/iphonesimulator/Runner.app
+          xcrun simctl launch "$DEVICE" org.libria.libria
+    artifacts:
+      - mobile/build/libria-simulator.zip
+
+  libria-ios-signed:
+    name: Libria signed iOS archive
+    instance_type: mac_mini_m2
+    working_directory: mobile
+    environment:
+      flutter: 3.38.9
+      xcode: 26.2
+      groups:
+        - libria_backend
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: org.libria.libria
+    scripts:
+      - name: Verify and sign
+        script: |
+          case "$LIBRIA_API_URL" in https://*/api/v1) ;; *) echo "Missing HTTPS API URL"; exit 1 ;; esac
+          flutter pub get --enforce-lockfile
+          flutter analyze
+          flutter test
+          xcode-project use-profiles
+          flutter build ipa --release --build-number="$BUILD_NUMBER" --export-options-plist="$HOME/export_options.plist" --dart-define="LIBRIA_API_URL=$LIBRIA_API_URL"
+    artifacts:
+      - mobile/build/ios/ipa/*.ipa
