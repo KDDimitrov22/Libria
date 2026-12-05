@@ -4,13 +4,35 @@
 <h1>Identify a book</h1>
 <p>Choose a clear cover photo, or photograph the ISBN barcode. JPEG or PNG, up to 8 MiB.</p>
 {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-<form method="post" enctype="multipart/form-data" data-scan>
+<div class="identify-layout">
+<form method="post" action="{{ url_for('recognition.scan') }}" enctype="multipart/form-data" data-scan>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-  <p><label>Upload cover <input type="file" name="cover" accept="image/jpeg,image/png"></label></p>
-  <p><label>Use camera <input type="file" name="camera" accept="image/jpeg,image/png" capture="environment"></label></p>
-  <button class="button">Find book</button>
+  <label class="cover-picker">Upload cover <input type="file" name="cover" accept="image/jpeg,image/png"></label>
+  <p id="device-picker"><label>Take a photo with your device <input type="file" name="camera" accept="image/jpeg,image/png" capture="environment"></label></p>
+  <div class="camera-controls">
+  <button class="scan-control" type="button" id="open-camera" hidden>Open camera</button>
+  <div id="camera-panel" hidden>
+    <video id="camera-video" aria-label="Live book cover preview" autoplay playsinline muted></video>
+    <button class="scan-control" type="button" id="take-photo" disabled>Take photo</button>
+    <button class="scan-control" type="button" id="close-camera">Cancel camera</button>
+  </div>
+  <img id="photo-preview" alt="Cover selected for identification" hidden>
+  </div>
+  <button class="scan-control scan-primary" type="submit">Find book</button>
+  <p id="scan-status" role="status" aria-live="polite"></p>
 </form>
-<p id="scan-status" role="status" aria-live="polite"></p>
+{% if examples %}
+<section class="scan-examples" aria-labelledby="example-books">
+  <h2 id="example-books">Example books</h2>
+  <p>Try identification with a sample cover made from a catalogue title and author.</p>
+  <ul>{% for book in examples %}
+    {% set author = book.authors | map(attribute='name') | join(', ') %}
+    <li><div><a href="{{ url_for('books.detail', book_id=book.id) }}">{{ book.title }}</a><small>{{ author }}</small></div>
+      <button type="button" class="scan-control example-choice" data-title="{{ book.title }}" data-author="{{ author }}" aria-label="Use sample for {{ book.title }}" hidden>Use sample</button></li>
+  {% endfor %}</ul>
+</section>
+{% endif %}
+</div>
 <script defer src="{{ url_for('static',filename='js/recognition.js') }}"></script>
 {% for warning in warnings %}<p>{{ warning }}</p>{% endfor %}
 {% if scan %}
@@ -22,8 +44,26 @@
   <p><strong>{{ item.title }}</strong> · {{ item.author }}{% if item.publisher %} · {{ item.publisher }}{% endif %}
   {% if item.isbn %} · ISBN {{ item.isbn }}{% endif %}</p>
   <p>Matched on {{ item.evidence|join(', ') }}. Match score {{ '%.2f'|format(item.score) }} / 1.</p>
-  <button>Confirm this edition</button>
+  <button class="scan-control">Confirm this edition</button>
 </form>
 {% else %}<p>No matching catalogue edition found. Try a clearer title or barcode photo.</p>{% endfor %}
 {% endif %}
+<section aria-labelledby="scan-history">
+  <h2 id="scan-history">My previous scans</h2>
+  {% if history.items %}
+    <ol class="scan-history">
+      {% for entry in history.items %}
+        <li><time datetime="{{ entry.created_at.isoformat() }}">{{ entry.created_at.strftime('%d %b %Y') }}</time> ·
+        {% if entry.is_confirmed and entry.matched_book %}
+          <a href="{{ url_for('books.detail', book_id=entry.matched_book.id) }}">{{ entry.matched_book.title }}</a> · Confirmed
+        {% elif entry.is_confirmed %}Confirmed edition is no longer in the catalogue
+        {% elif entry.candidates and entry.candidates is sequence and entry.candidates is not mapping %}
+          <a href="{{ url_for('recognition.scan', scan=entry.id, page=history.page) }}">Review possible match: {{ entry.candidates[0].title }}</a>
+        {% else %}Unidentified cover{% endif %}</li>
+      {% endfor %}
+    </ol>
+    {% if history.has_prev %}<a href="{{ url_for('recognition.scan', page=history.prev_num) }}#scan-history">Newer scans</a>{% endif %}
+    {% if history.has_next %}<a href="{{ url_for('recognition.scan', page=history.next_num) }}#scan-history">Older scans</a>{% endif %}
+  {% else %}<p>Your scanned books will appear here after you identify a cover.</p>{% endif %}
+</section>
 {% endblock %}

@@ -94,3 +94,15 @@ def test_catalogue_service_paginates_and_sanitizes_filter_values(app):
         assert page.total == 3
         assert page.total_pages == 3
         assert len(page.books) == 1
+
+
+def test_reading_links_identify_the_novel(client):
+    author = Author(name="Harper Lee")
+    novel = Book(title="To Kill a Mockingbird", authors=[author])
+    companion = Book(title="To Kill a Mockingbird Study Guide")
+    db.session.add_all([novel, companion])
+    db.session.commit()
+    body = client.get(f"/books/{novel.id}").data
+    assert b'href="https://www.overdrive.com/media/1740251/' in body
+    assert b'href="https://books.apple.com/us/book/' in body
+    assert b"Where to read" not in client.get(f"/books/{companion.id}").data

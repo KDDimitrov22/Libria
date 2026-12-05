@@ -6,7 +6,7 @@ from flask import Blueprint, abort, render_template, request
 from flask_login import current_user
 from services.reader_service import ReaderService
 
-from services.book_service import BookNotFoundError, BookService
+from services.book_service import BookNotFoundError, BookService, reading_links
 
 
 book_bp = Blueprint("books", __name__, url_prefix="/books")
@@ -48,5 +48,5 @@ def detail(book_id: int):
         reader = ReaderService()
         reader.record_view(current_user.id, book.id)
         state = reader.book_state(current_user.id, book.id)
-    return render_template("books/detail.html", book=book, state=state)
+    return render_template("books/detail.html", book=book, state=state, reading_links=reading_links(book))
 

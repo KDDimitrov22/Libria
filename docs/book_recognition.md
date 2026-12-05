@@ -38,3 +38,11 @@ Matching searches the local catalogue. No remote metadata credentials or API req
 Images are discarded after processing. History retains an opaque generated reference, OCR text, candidate metadata and the user's confirmation. Confirmation links the scan to an edition without modifying reading preferences. CLIP matching is deferred pending trials on labelled photographs.
 
 Run `python -m pytest tests/functional/test_recognition.py` with vision dependencies installed. The generated cover fixture exercises decoding and the confirmation workflow with controlled OCR text. Real-cover accuracy requires labelled photographs and installed OCR models.
+
+## Photographing a cover in the web app
+
+Sign in and open **Identify a book**. Choose **Open camera**, allow camera access, frame the cover and select **Take photo**. Review the image before selecting **Find book**. Opening the camera again lets you retake it. Live camera access requires HTTPS or a local loopback address and a compatible browser. The upload field also accepts an existing JPEG or PNG.
+
+**My previous scans** shows your own recognition attempts, newest first. Select a confirmed title to open its catalogue entry, or reopen a possible match to confirm the edition. An unmatched attempt is listed as an unidentified cover. The list stores recognition results and dates. Original photographs are discarded after processing.
+
+To try recognition without a photograph, select **Use sample** beside an example book and then **Find book**. The browser creates a sample image from the catalogue title and author. The recognition service processes it through the same OCR workflow as an upload.

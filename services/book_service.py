@@ -15,6 +15,20 @@ class BookNotFoundError(LookupError):
     """Raised when a requested catalogue book does not exist."""
 
 
+def reading_links(book: Book) -> tuple[tuple[str, str], ...]:
+    """Return verified work-level links for the original Harper Lee novel."""
+    title = " ".join(book.title.casefold().split())
+    authors = {author.name.casefold().strip() for author in book.authors}
+    if title == "to kill a mockingbird" and authors.intersection({"harper lee", "lee, harper"}):
+        return (
+            ("Check library ebook availability on OverDrive",
+             "https://www.overdrive.com/media/1740251/to-kill-a-mockingbird"),
+            ("Buy the enhanced ebook on Apple Books (US)",
+             "https://books.apple.com/us/book/to-kill-a-mockingbird-enhanced-edition/id874425223"),
+        )
+    return ()
+
+
 @dataclass(frozen=True)
 class CataloguePage:
     """A page of books plus the state needed to render pagination."""

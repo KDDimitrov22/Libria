@@ -65,12 +65,18 @@ def test_scan_and_confirm(client, app, monkeypatch):
     assert response.status_code == 200 and response.data.count(b"Confirm this edition") == 2
     scan = db.session.query(BookRecognitionHistory).one()
     assert not scan.is_confirmed and scan.matched_book_id is None
+    assert b"Review possible match: Forest Atlas" in client.get("/recognition").data
+    assert b"Confirm this edition" in client.get(f"/recognition?scan={scan.id}").data
     url = f"/recognition/{scan.id}/confirm"
     assert client.post(url, data={"book_id": 9999}).status_code == 400
     assert client.post(url, data={"book_id": scan.candidates[0]["id"]}).status_code == 302
     assert scan.is_confirmed
+    assert b"Confirmed" in client.get("/recognition").data
     assert all(db.session.query(model).count() == 0 for model in (Rating, Favorite, ReadingHistory))
     client.post("/auth/logout")
     client.post("/auth/register", data=dict(username="anotherreader", email="another@example.com",
                 password="a-long-reader-password", confirm_password="a-long-reader-password"))
     assert client.post(url, data={"book_id": 1}).status_code == 404
+    own_history = client.get("/recognition").data.split(b'id="scan-history"', 1)[1]
+    assert b"Forest Atlas" not in own_history
+    assert client.get(f"/recognition?scan={scan.id}").status_code == 404
