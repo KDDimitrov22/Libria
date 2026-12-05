@@ -25,3 +25,15 @@
 .hero-art,.hero-sun,.hero-book {animation:none}
 .skip {position:absolute;left:-100vw}.skip:focus {left:1rem;top:.5rem;background:white;padding:.5rem;z-index:10}
 @media(max-width:850px){.navigation {flex-wrap:wrap;padding:1rem 0}.navigation-links {flex-wrap:wrap}.navigation-links a:nth-child(n+3):not(.button) {display:inline-block}}
+
+.journal-nav { display:flex; flex-wrap:wrap; gap:.9rem; margin:1.5rem 0 }
+.journal-nav [aria-current=page] { font-weight:700; text-decoration:underline }
+.journal-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr)); gap:1rem}
+.journal-panel,.journal-level {padding:1.2rem; border:1px solid #d6cdb9; border-radius:.6rem; background:#fffaf0; min-width:0}
+.journal-panel form,.journal-panel label {display:grid; gap:.4rem; margin:.8rem 0}
+.journal-panel button {justify-self:start}
+.journal-table {overflow:auto}
+.journal-table td,.journal-table th {text-align:left; padding:.45rem}
+.journal-level progress {width:100%; accent-color:#285442}
+.journal-level [role=status] {display:block}
+@media (prefers-reduced-motion:no-preference) { .level-up {animation:journal-glow .8s ease-out} @keyframes journal-glow {from{box-shadow:0 0 0 4px #b69a57}to{box-shadow:none}} }

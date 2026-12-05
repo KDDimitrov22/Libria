@@ -1,7 +1,7 @@
 {% extends "layouts/base.html" %}{% from "components/shelves.html" import shelf %}
 {% block title %}My library · Libria{% endblock %}
 {% block content %}<p class="eyebrow">Reading collection</p><h1>My library</h1>
-{% for key, label in [('reading','Currently reading'),('want_to_read','Books to read'),('read','Completed'),('favorites','Favourites')] %}
+{% for key, label in [('reading','Currently reading'),('want_to_read','Books to read'),('paused','Paused'),('abandoned','Abandoned'),('read','Completed'),('favorites','Favourites')] %}
 <section class="reading-section"><h2>{{ label }}</h2>{{ shelf(library[key]) }}</section>{% endfor %}
 <section class="reading-section"><h2>My ratings</h2><ul class="shelf">{% for rating in library.ratings %}
 <li><a href="{{ url_for('books.detail',book_id=rating.book.id) }}">{{ rating.book.title }}</a> · {{ rating.score }}/5</li>

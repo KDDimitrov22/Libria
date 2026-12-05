@@ -5,6 +5,7 @@
 <header class="dashboard-intro"><div><p class="eyebrow">Reader dashboard</p>
 <h1>Welcome, {{ current_user.first_name or current_user.username }}.</h1></div>
 <a class="button" href="{{ url_for('reader.library') }}">My library</a></header>
+{% set level = reader_level() %}{% include 'journal/level.html' %}
 <section class="reading-section"><h2>Picked for you</h2>{{ recommendations(picks, error) }}
 <a href="{{ url_for('recommendations.index') }}">See all recommendations</a></section>
 <section class="reading-section"><h2>Reading progress</h2>

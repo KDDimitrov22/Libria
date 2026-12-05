@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/api.dart';
 import 'common.dart';
 import 'reader.dart';
+import 'journal.dart';
 
 class Dashboard extends StatelessWidget {
   final Api api;
@@ -43,6 +44,14 @@ class Dashboard extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            if (shelves['level'] is Json) ReadingLevelCard(shelves['level']),
+            TextButton(
+              onPressed: () async {
+                await openPage(context, 'Reading journal', ReadingJournal(api));
+                if (context.mounted) reload();
+              },
+              child: const Text('My reading progress'),
             ),
             const Heading('Picked for you'),
             if (picks['warning'] != null) Text(picks['warning']),

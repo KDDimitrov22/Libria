@@ -1,0 +1,8 @@
+{% extends "layouts/base.html" %}
+{% block content %}<h1>Reader reports</h1>
+{% for reporter,subject,reason,at in reports %}
+<section class="journal-panel"><h2>{{ subject }}</h2><p>{{ reason }}</p><small>Reported by {{ reporter }} · {{ at }}</small></section>
+{% else %}<p>No reader reports.</p>{% endfor %}
+{% if page>1 %}<a href="?page={{ page-1 }}">Previous</a>{% endif %}
+{% if more %}<a href="?page={{ page+1 }}">Next</a>{% endif %}
+{% endblock %}

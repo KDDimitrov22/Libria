@@ -1,5 +1,22 @@
 # Libria
 
+[Reading journal and friends](docs/reading_journal.md) covers pages, XP, badges, goals,
+monthly challenges, optional rankings, privacy controls and migration of existing shelves.
+
+## Diploma submission
+
+| For | Document |
+|---|---|
+| Examiners | [Technical report and system design](docs/technical_report.md) |
+| Installation and first use | [Operator and reader guide](docs/installation_and_use.md) |
+| Recommendation methodology | [Algorithms, equations and experiments](docs/recommendation_engine.md) |
+| Client developers | [API guide](docs/mobile_api.md) and [OpenAPI contract](docs/openapi.json) |
+| Demonstration | [Presentation outline and rehearsal](docs/diploma_presentation.md) |
+| Submission status | [Final repository review](docs/final_review.md) and [evaluation report](docs/phase8_evaluation.md) |
+
+For local Waitress hosting and opt-in public HTTPS on Windows, follow the
+[Windows deployment guide](docs/local_deployment.md).
+
 The [Flutter iOS application](mobile/README.md) includes setup, device testing
 and Codemagic build instructions.
 
@@ -20,8 +37,8 @@ layer:
 - `services/` owns business workflows and transactions.
 - `repositories/` owns database queries, keeping SQLAlchemy out of routes.
 - `models/` owns the relational schema and ORM relationships.
-- `ai/` is deliberately isolated from web code for future training and
-  inference modules.
+- `ai/` contains preprocessing, recommendation algorithms, evaluation and CPU
+  cover recognition. Services adapt their results for the web and mobile clients.
 
 `app.py` is only an application factory and entry point. Extension instances
 live in `extensions.py` to avoid import cycles. Configuration is a package

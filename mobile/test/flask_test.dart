@@ -38,6 +38,29 @@ void main() {
       final id = book['id'];
       expect((await api.book(id))['title'], book['title']);
       await api.call('PUT', 'library/books/$id', data: {'status': 'read'});
+      final journal = await api.call('GET', 'journal');
+      expect(journal['level']['xp'], 100);
+      final logged = await api.call(
+        'POST',
+        'journal/actions',
+        data: {
+          'action': 'pages',
+          'book': id,
+          'total': 200,
+          'position': 25,
+          'unit': 'percent',
+        },
+      );
+      expect(logged['level']['xp'], 110);
+      final bookJournal = await api.call(
+        'GET',
+        'journal',
+        query: {'view': 'book', 'book': id},
+      );
+      expect(
+        bookJournal['panels'][0]['lines'],
+        contains('Current page: 50 of 200'),
+      );
       await api.call('PUT', 'library/favorites/$id');
       await api.call('PUT', 'library/ratings/$id', data: {'score': 5});
       final shelves = await api.library();

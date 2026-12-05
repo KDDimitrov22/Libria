@@ -75,7 +75,10 @@ class Api extends ChangeNotifier {
               : null,
         ),
       );
-      if (result.statusCode == 204) return {};
+      if (result.statusCode == 204) {
+        final level = result.headers.value('X-Libria-Level-Up');
+        return {'level_up': ?level};
+      }
       if (result.data is! Json) {
         throw ApiFailure('The server returned an unreadable response.');
       }

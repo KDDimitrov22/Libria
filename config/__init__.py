@@ -23,11 +23,16 @@ class Config:
         "pool_recycle": 1800,
     }
     LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
+    READING_REWARDS = {key: int(os.getenv(f"LIBRIA_XP_{key.upper()}", default))
+                       for key, default in {"completion":100, "pages":10, "review":20,
+                                            "week":50, "challenge":150, "streak":50}.items()}
     MAX_CONTENT_LENGTH = int(os.getenv("MAX_CONTENT_LENGTH", str(10 * 1024 * 1024)))
 
     @classmethod
     def validate(cls) -> None:
         """Fail early when production-safe settings have not been supplied."""
+        if any(not 0 <= amount <= 10000 for amount in cls.READING_REWARDS.values()):
+            raise RuntimeError("Reading rewards must be between 0 and 10000 XP.")
         if not cls.SECRET_KEY:
             raise RuntimeError("SECRET_KEY must be configured.")
         if not cls.SQLALCHEMY_DATABASE_URI:

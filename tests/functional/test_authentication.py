@@ -38,6 +38,13 @@ def test_duplicate_registration_is_rejected(client):
     assert b"already registered" in response.data
 
 
+def test_registration_requires_csrf_when_web_protection_is_enabled(app, client):
+    app.config["WTF_CSRF_ENABLED"] = True
+    response = register(client)
+    assert response.status_code == 400
+    assert db.session.query(User).count() == 0
+
+
 def test_registration_shows_validation_errors_without_creating_an_account(client, app):
     response = register(client, username="x", email="not-an-email", password="short", confirm_password="short")
 

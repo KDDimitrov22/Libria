@@ -28,7 +28,7 @@ def authenticate():
 
 @api.before_request
 def validate_request_shape():
-    if request.endpoint not in {"api.books", "api.recommendations"} and request.args:
+    if request.endpoint not in {"api.books", "api.recommendations", "api.journal_view"} and request.args:
         abort(400, "Unexpected query parameters.")
     if (request.method in {"DELETE", "GET", "HEAD"} or
             request.endpoint in {"api.logout", "api.favorite"}) and request.stream.read(1):

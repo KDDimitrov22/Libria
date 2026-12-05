@@ -1,4 +1,8 @@
 .env
+.env.*
+!.env.example
+ngrok.yml
+ngrok.yaml
 .venv/
 __pycache__/
 *.py[cod]

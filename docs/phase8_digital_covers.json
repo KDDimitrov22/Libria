@@ -1,0 +1,116 @@
+[
+  {
+    "source": "https://standardebooks.org/ebooks/jane-austen/pride-and-prejudice/downloads/cover.jpg",
+    "sha256": "837aeab46d525a7d02391adc6335dee4e4e014d23502d1c4516f4259dc2d33f8",
+    "expected_title": "Pride and Prejudice",
+    "ocr_lines": [
+      [
+        "PRIDE",
+        0.9997345209121704
+      ],
+      [
+        "AND",
+        0.999295711517334
+      ],
+      [
+        "PREJUDICE",
+        0.9999246597290039
+      ],
+      [
+        "JANE",
+        0.9999114274978638
+      ]
+    ],
+    "barcodes": [],
+    "candidates": [
+      {
+        "id": 1,
+        "title": "Pride and Prejudice",
+        "author": "Jane Austen",
+        "publisher": null,
+        "isbn": null,
+        "score": 0.713,
+        "evidence": [
+          "title"
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://standardebooks.org/ebooks/mary-shelley/frankenstein/downloads/cover.jpg",
+    "sha256": "8971bc43f51e684c3a6b1f3d5ced90647d7535bd90f31b2b55614773a570d66e",
+    "expected_title": "Frankenstein",
+    "ocr_lines": [
+      [
+        "FRANKENSTEIN",
+        0.9998576045036316
+      ],
+      [
+        "MARY SHELLEY",
+        0.9970661997795105
+      ]
+    ],
+    "barcodes": [],
+    "candidates": [
+      {
+        "id": 2,
+        "title": "Frankenstein",
+        "author": "Mary Shelley",
+        "publisher": null,
+        "isbn": null,
+        "score": 0.96,
+        "evidence": [
+          "title",
+          "author"
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://standardebooks.org/ebooks/bram-stoker/dracula/downloads/cover.jpg",
+    "sha256": "6ad8883d8623d7c90c769b60308dba760c1aa09a71bd130bfd51531e8c874ad2",
+    "expected_title": "Dracula",
+    "ocr_lines": [
+      [
+        "DRACULA",
+        0.9999178051948547
+      ],
+      [
+        "BRAM STOKER",
+        0.9637508988380432
+      ]
+    ],
+    "barcodes": [],
+    "candidates": [
+      {
+        "id": 3,
+        "title": "Dracula",
+        "author": "Bram Stoker",
+        "publisher": null,
+        "isbn": null,
+        "score": 0.96,
+        "evidence": [
+          "title",
+          "author"
+        ]
+      }
+    ]
+  },
+  {
+    "source": "https://standardebooks.org/ebooks/charlotte-bronte/jane-eyre/downloads/cover.jpg",
+    "sha256": "9feb3ebe77060806fd56e87ee2d5193d06a2cf8e36917894fc3d5edc71e9fc05",
+    "expected_title": null,
+    "ocr_lines": [
+      [
+        "CHARLOTTE BRONTE",
+        0.9976091384887695
+      ],
+      [
+        "JANE EYRE",
+        0.9984230399131775
+      ]
+    ],
+    "barcodes": [],
+    "candidates": []
+  }
+]

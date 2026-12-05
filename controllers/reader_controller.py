@@ -15,13 +15,15 @@ def library():
 
 def _update(book_id, method, field, message):
     try:
-        method(current_user.id, book_id, request.form.get(field))
+        reached_level = method(current_user.id, book_id, request.form.get(field))
     except LookupError:
         abort(404)
     except ValueError as exc:
         flash(str(exc), "error")
     else:
         flash(message, "success")
+        if reached_level:
+            flash(f"Congratulations on reaching level {reached_level}!", "success")
     return redirect(url_for("books.detail", book_id=book_id), code=303)
 
 

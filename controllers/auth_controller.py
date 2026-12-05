@@ -110,5 +110,7 @@ def _safe_next_url() -> str | None:
     candidate = urlparse(urljoin(request.host_url, target))
     if candidate.scheme != reference.scheme or candidate.netloc != reference.netloc:
         abort(400)
-    return target
+    # Redirect using the verified origin, including when a browser would
+    # interpret the original relative reference differently from urljoin.
+    return candidate.geturl()
 

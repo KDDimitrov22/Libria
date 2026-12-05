@@ -172,10 +172,14 @@
                   "properties": {
                     "user": {
                       "$ref": "#/components/schemas/User"
+                    },
+                    "level": {
+                      "$ref": "#/components/schemas/ReadingLevel"
                     }
                   },
                   "required": [
-                    "user"
+                    "user",
+                    "level"
                   ]
                 }
               }
@@ -509,6 +513,21 @@
                           "score"
                         ]
                       }
+                    },
+                    "paused": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Book"
+                      }
+                    },
+                    "abandoned": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Book"
+                      }
+                    },
+                    "level": {
+                      "$ref": "#/components/schemas/ReadingLevel"
                     }
                   },
                   "required": [
@@ -516,7 +535,10 @@
                     "reading",
                     "read",
                     "favorites",
-                    "ratings"
+                    "ratings",
+                    "paused",
+                    "abandoned",
+                    "level"
                   ]
                 }
               }
@@ -578,7 +600,9 @@
                     "enum": [
                       "want_to_read",
                       "reading",
-                      "read"
+                      "read",
+                      "paused",
+                      "abandoned"
                     ]
                   }
                 },
@@ -764,7 +788,9 @@
                             "enum": [
                               "want_to_read",
                               "reading",
-                              "read"
+                              "read",
+                              "paused",
+                              "abandoned"
                             ]
                           },
                           "started_at": {
@@ -1144,6 +1170,187 @@
           }
         }
       }
+    },
+    "/journal": {
+      "get": {
+        "summary": "Get the authenticated reading journal or a privacy-filtered social view",
+        "parameters": [
+          {
+            "name": "view",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "overview, book, badges, goals, friends, friend, rankings or privacy"
+          },
+          {
+            "name": "book",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Edition ID for book view"
+          },
+          {
+            "name": "reader",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Reader ID for friend view"
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Username search"
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "friends or global"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "week, month or all"
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "xp, books, pages or days"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Page number starting at 1"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Journal document containing level, navigation, panels, tables and permitted forms.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "view",
+                    "title",
+                    "level",
+                    "navigation",
+                    "panels"
+                  ],
+                  "properties": {
+                    "level": {
+                      "$ref": "#/components/schemas/ReadingLevel"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed. See error.code and error.message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/journal/actions": {
+      "post": {
+        "summary": "Apply a reading, goal, privacy or friendship action",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "action"
+                ],
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "pages",
+                      "review",
+                      "share",
+                      "goal",
+                      "join",
+                      "privacy",
+                      "request",
+                      "accept",
+                      "decline",
+                      "cancel",
+                      "remove",
+                      "block",
+                      "unblock",
+                      "report"
+                    ]
+                  }
+                }
+              },
+              "example": {
+                "action": "pages",
+                "book": 1,
+                "total": 240,
+                "unit": "page",
+                "position": 50
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved; returns current server-calculated level and XP.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "level": {
+                      "$ref": "#/components/schemas/ReadingLevel"
+                    }
+                  },
+                  "required": [
+                    "level"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed. See error.code and error.message.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1439,6 +1646,48 @@
           "confirmed",
           "matched_book_id",
           "confidence"
+        ]
+      },
+      "ReadingLevel": {
+        "type": "object",
+        "properties": {
+          "xp": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "earned": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "remaining": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "required": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "title": {
+            "type": "string"
+          },
+          "percent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "xp",
+          "earned",
+          "remaining",
+          "required",
+          "level",
+          "title",
+          "percent"
         ]
       }
     }

@@ -4,6 +4,7 @@
 {% block content %}
   <section class="auth-card">
     <p class="eyebrow">Reader profile</p>
+    {% set level = reader_level() %}{% include 'journal/level.html' %}
     <h1>Tell Libria a little about you</h1>
     <form method="post" novalidate>
       {{ form.hidden_tag() }}

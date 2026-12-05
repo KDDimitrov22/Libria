@@ -42,7 +42,8 @@ def login():
 
 @api.get("/auth/me")
 def me():
-    return {"user": profile(g.api_token.user)}
+    from services.progression_service import reader_level
+    return {"user": profile(g.api_token.user), "level":reader_level(g.reader_id)}
 
 
 @api.post("/auth/logout")

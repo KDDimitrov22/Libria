@@ -21,6 +21,7 @@
       <div class="detail-actions">
         {% if current_user.is_authenticated %}
           {% include "books/reading_actions.html" %}
+          <a class="text-link" href="{{ url_for('journal.index', view='book', book=book.id) }}">Log pages, review or share this edition</a>
         {% else %}
           <a class="button" href="{{ url_for('auth.login', next=request.path) }}">Sign in to save</a>
         {% endif %}

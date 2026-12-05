@@ -3,7 +3,7 @@
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button" name="saved" value="{{ 0 if state.favorite else 1 }}">{{ 'Remove from favourites' if state.favorite else 'Add to favourites' }}</button></form>
 <form method="post" action="{{ url_for('reader.status',book_id=book.id) }}">
 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Reading status
-<select name="status">{% for key,label in [('', 'Off shelf'),('want_to_read','Want to read'),('reading','Currently reading'),('read','Completed')] %}
+<select name="status">{% for key,label in [('', 'Off shelf'),('want_to_read','Want to read'),('reading','Currently reading'),('paused','Paused'),('abandoned','Abandoned'),('read','Completed')] %}
 <option value="{{ key }}" {% if state.status == key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
 <button>Save status</button></form>
 <form method="post" action="{{ url_for('reader.rate',book_id=book.id) }}">

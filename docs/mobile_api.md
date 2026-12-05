@@ -1,5 +1,9 @@
 # Libria mobile API
 
+The [reading journal API](reading_journal.md) adds reading progress, goals, friends,
+privacy and period rankings. The library and current-account responses also include
+the reader's server-calculated level. Reading status supports `paused` and `abandoned`.
+
 All resource paths below are relative to `/api/v1`. The [OpenAPI 3 contract](openapi.json) describes the request bodies, response fields and allowed values for every endpoint. The running server serves the same file at `GET /api/v1/openapi.json`.
 
 ## Start the backend on Windows
@@ -62,7 +66,7 @@ Handle 400 for invalid values or malformed JSON, 401 for invalid credentials, 40
 
 ## Connecting a Flutter client
 
-1. Configure the base URL per environment. On the Windows host, use `http://127.0.0.1:5000/api/v1`. For an Android emulator with Android Debug Bridge connected, run `adb reverse tcp:5000 tcp:5000` and use the same loopback URL inside the emulator. Development HTTP may require a debug-only cleartext allowance. Use an HTTPS endpoint for deployed devices.
+1. Use `http://127.0.0.1:5000/api/v1` for direct API checks on Windows. The shipped Flutter app requires a reachable HTTPS origin ending in `/api/v1` via the `LIBRIA_API_URL` build define. See the [mobile setup guide](../mobile/README.md).
 2. Use JSON with `Content-Type: application/json` for login and mutations with JSON bodies. Save the returned token in platform secure storage and attach `Authorization: Bearer <token>` to private requests. Clear the stored token after successful logout or a 401 from a protected endpoint. Sign in again after expiry. [Flutter authenticated requests](https://docs.flutter.dev/cookbook/networking/authenticated-requests)
 3. Decode JSON only for responses with a body. Use the catalogue pagination metadata to request the next page. Use the returned book IDs for ratings and shelf actions.
 4. Send JPEG or PNG photographs using a multipart request with field name `cover`. Let the HTTP library set the multipart boundary. Show progress while awaiting the synchronous response and allow extra time for the first CPU inference. Treat a network timeout as an unknown outcome since retrying a submission creates a separate scan.

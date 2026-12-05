@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from models.book import Book, book_authors
 from models.favorite import Favorite
+from models.progression import ReadingEvent
 from models.rating import Rating
 from models.reading_history import ReadingHistory, ReadingStatus
 from models.user_genre_preference import UserGenrePreference
@@ -79,7 +80,9 @@ class RecommendationRepository:
                 )
             )
         )
-        return rated | read
+        completed = self._session.scalars(select(ReadingEvent.book_id).filter_by(
+            user_id=user_id, activity="completion").where(ReadingEvent.book_id.is_not(None)))
+        return rated | read | set(completed)
 
     def preferred_genres(self, user_id: int) -> list[str]:
         """Return user-selected genres ordered by preference weight."""

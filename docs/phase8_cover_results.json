@@ -1,0 +1,249 @@
+{
+  "source_sha256": "c83cf406cc6ffae79d3a32d254ee79ac3fe9f239caf08d40d5f41545a46fa049",
+  "description": "One real cover, digitally transformed; match scores are not probabilities.",
+  "cases": [
+    {
+      "condition": "original",
+      "ocr_lines": [
+        [
+          "THE",
+          0.7842381596565247
+        ],
+        [
+          "HOBBIT",
+          0.9995221495628357
+        ],
+        [
+          "J.R.R. TOLKIEN",
+          0.9969409704208374
+        ],
+        [
+          "THE WORLDWIDE BESTSELLER",
+          0.9849187731742859
+        ]
+      ],
+      "barcodes": [],
+      "candidates": [
+        {
+          "id": 1,
+          "title": "The Hobbit",
+          "author": "J. R. R. Tolkien",
+          "publisher": null,
+          "isbn": "0345272579",
+          "score": 0.96,
+          "evidence": [
+            "title",
+            "author"
+          ]
+        },
+        {
+          "id": 2,
+          "title": "The Hobbit",
+          "author": "J. R. R. Tolkien",
+          "publisher": null,
+          "isbn": "1594130051",
+          "score": 0.96,
+          "evidence": [
+            "title",
+            "author"
+          ]
+        }
+      ],
+      "matches_without_hobbit_in_catalogue": []
+    },
+    {
+      "condition": "blur_9x9",
+      "ocr_lines": [
+        [
+          "THE",
+          0.999950647354126
+        ],
+        [
+          "HOBBIT",
+          0.9991068840026855
+        ],
+        [
+          "J.R.R.",
+          0.9199246764183044
+        ],
+        [
+          "TOLKIEN",
+          0.9998440742492676
+        ],
+        [
+          "THE WORLDWIDE",
+          0.9907017946243286
+        ],
+        [
+          "BESTSELLER",
+          0.9998630285263062
+        ]
+      ],
+      "barcodes": [],
+      "candidates": [
+        {
+          "id": 1,
+          "title": "The Hobbit",
+          "author": "J. R. R. Tolkien",
+          "publisher": null,
+          "isbn": "0345272579",
+          "score": 0.8879999999999999,
+          "evidence": [
+            "title"
+          ]
+        },
+        {
+          "id": 2,
+          "title": "The Hobbit",
+          "author": "J. R. R. Tolkien",
+          "publisher": null,
+          "isbn": "1594130051",
+          "score": 0.8879999999999999,
+          "evidence": [
+            "title"
+          ]
+        }
+      ],
+      "matches_without_hobbit_in_catalogue": []
+    },
+    {
+      "condition": "dark_50_percent",
+      "ocr_lines": [
+        [
+          "THE",
+          0.9998920559883118
+        ],
+        [
+          "HOBBIT",
+          0.9996681809425354
+        ],
+        [
+          "J.R.R. TOLKIEN",
+          0.9886670112609863
+        ],
+        [
+          "THE WORLDWIDE BESTSELLER",
+          0.9857313632965088
+        ]
+      ],
+      "barcodes": [],
+      "candidates": [
+        {
+          "id": 1,
+          "title": "The Hobbit",
+          "author": "J. R. R. Tolkien",
+          "publisher": null,
+          "isbn": "0345272579",
+          "score": 0.96,
+          "evidence": [
+            "title",
+            "author"
+          ]
+        },
+        {
+          "id": 2,
+          "title": "The Hobbit",
+          "author": "J. R. R. Tolkien",
+          "publisher": null,
+          "isbn": "1594130051",
+          "score": 0.96,
+          "evidence": [
+            "title",
+            "author"
+          ]
+        }
+      ],
+      "matches_without_hobbit_in_catalogue": []
+    },
+    {
+      "condition": "perspective",
+      "ocr_lines": [
+        [
+          "THE",
+          0.9999378323554993
+        ],
+        [
+          "HOBBIT",
+          0.9996364712715149
+        ],
+        [
+          "TOLKIEN",
+          0.9998184442520142
+        ],
+        [
+          "J.R.R.",
+          0.99989253282547
+        ],
+        [
+          "THE WORLDWIDE BESTSELLER",
+          0.99006587266922
+        ]
+      ],
+      "barcodes": [],
+      "candidates": [
+        {
+          "id": 1,
+          "title": "The Hobbit",
+          "author": "J. R. R. Tolkien",
+          "publisher": null,
+          "isbn": "0345272579",
+          "score": 0.8879999999999999,
+          "evidence": [
+            "title"
+          ]
+        },
+        {
+          "id": 2,
+          "title": "The Hobbit",
+          "author": "J. R. R. Tolkien",
+          "publisher": null,
+          "isbn": "1594130051",
+          "score": 0.8879999999999999,
+          "evidence": [
+            "title"
+          ]
+        }
+      ],
+      "matches_without_hobbit_in_catalogue": []
+    },
+    {
+      "condition": "upper_half",
+      "ocr_lines": [
+        [
+          "THE",
+          0.8782134652137756
+        ],
+        [
+          "HOBBIT",
+          0.9988508224487305
+        ]
+      ],
+      "barcodes": [],
+      "candidates": [
+        {
+          "id": 1,
+          "title": "The Hobbit",
+          "author": "J. R. R. Tolkien",
+          "publisher": null,
+          "isbn": "0345272579",
+          "score": 0.78,
+          "evidence": [
+            "title"
+          ]
+        },
+        {
+          "id": 2,
+          "title": "The Hobbit",
+          "author": "J. R. R. Tolkien",
+          "publisher": null,
+          "isbn": "1594130051",
+          "score": 0.78,
+          "evidence": [
+            "title"
+          ]
+        }
+      ],
+      "matches_without_hobbit_in_catalogue": []
+    }
+  ]
+}

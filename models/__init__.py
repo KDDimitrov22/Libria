@@ -4,6 +4,7 @@ Import models here so Flask-Migrate discovers every table during autogeneration.
 """
 
 from models.author import Author
+from models import progression
 from models.api_token import ApiToken
 from models.book import Book, book_authors, book_genres
 from models.book_recognition_history import BookRecognitionHistory

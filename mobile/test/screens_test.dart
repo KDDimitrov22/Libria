@@ -10,6 +10,7 @@ import 'package:libria/main.dart';
 import 'package:libria/ui/discover.dart';
 import 'package:libria/ui/scan.dart';
 import 'package:libria/ui/reader.dart';
+import 'package:libria/ui/journal.dart';
 
 void main() {
   late Api api;
@@ -146,6 +147,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Your reading room'), findsOneWidget);
     expect(find.text('The Hobbit'), findsOneWidget);
+  });
+  testWidgets('journal form sends the chosen page and server-defined edition', (
+    tester,
+  ) async {
+    Json? submitted;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: JournalForm(
+            {
+              'label': 'Save progress',
+              'fixed': {'book': 7, 'unit': 'page', 'total': 240},
+              'fields': [
+                {
+                  'key': 'position',
+                  'label': 'Current page',
+                  'choices': [],
+                  'value': '20',
+                },
+              ],
+            },
+            false,
+            (values) => submitted = values,
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextFormField), '50');
+    await tester.tap(find.text('Save progress'));
+    expect(submitted, {
+      'book': 7,
+      'unit': 'page',
+      'total': 240,
+      'position': '50',
+    });
   });
   testWidgets('top-ten selection fetches backend explanations', (tester) async {
     await tester.pumpWidget(

@@ -23,6 +23,8 @@ class ReadingStatus(enum.Enum):
     WANT_TO_READ = "want_to_read"
     READING = "reading"
     READ = "read"
+    PAUSED = "paused"
+    ABANDONED = "abandoned"
 
 
 class ReadingHistory(TimestampMixin, db.Model):

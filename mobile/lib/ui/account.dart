@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/api.dart';
 import 'common.dart';
+import 'journal.dart';
 
 class Welcome extends StatelessWidget {
   final Api api;
@@ -182,12 +183,21 @@ class Profile extends StatelessWidget {
   const Profile(this.api, {super.key});
   @override
   Widget build(BuildContext context) => PageBody([
-    Load(() => api.call('GET', 'auth/me'), (data, _) {
+    Load(() => api.call('GET', 'auth/me'), (data, reload) {
       final u = data['user'];
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Heading(u['username']),
+          if (data['level'] is Json) ReadingLevelCard(data['level']),
+          OutlinedButton.icon(
+            onPressed: () async {
+              await openPage(context, 'Reading journal', ReadingJournal(api));
+              if (context.mounted) reload();
+            },
+            icon: const Icon(Icons.auto_stories_outlined),
+            label: const Text('Reading journal and friends'),
+          ),
           Text(u['email']),
           if (u['bio'] != null) Text(u['bio']),
           const Divider(),

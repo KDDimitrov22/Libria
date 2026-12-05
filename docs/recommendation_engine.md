@@ -53,6 +53,26 @@ grid before performing a single test evaluation.
 
 ## Offline evaluation and leakage controls
 
+### Mathematical interpretation
+
+For a term or bigram $t$ in book document $d$, the vectorizer uses term count times smoothed inverse document frequency:
+
+$$x_{dt}=\operatorname{count}(t,d)\left[1+\ln\frac{1+N}{1+\operatorname{df}(t)}\right].$$
+
+$N$ is the number of books and $\operatorname{df}(t)$ counts books containing the term. The vectorizer L2-normalizes each document vector. A term appearing in many titles carries less distinguishing information than a rare author or phrase. Selected title and author text is repeated during document construction. For a reader with known positive books, the profile $p$ is the mean of their vectors. A candidate $x$ scores $p^Tx/(\lVert p\rVert_2\lVert x\rVert_2)$. In the live catalogue, favourites and ratings of 4 or 5 supply the positives. A preferred genre adds 0.08 to content affinity and an explicitly preferred author adds 0.25 before normalization.
+
+Let $A$ be the sparse user-by-edition matrix. Observed explicit ratings are divided by the largest observed explicit training rating. A recorded implicit event in Book-Crossing contributes 0.25. An unobserved matrix entry is zero. Truncated SVD approximates $A$ by $U_r\Sigma_r V_r^T$, retaining at most 32 components and at most one fewer than the smaller matrix dimension. For a known user, the reconstructed row $(A_u V_r)V_r^T$ gives a ranking signal for candidate editions. Missing observations limit what can be inferred from that row.
+
+For each component, nonconstant scores on eligible books are scaled by $(s-s_{min})/(s_{max}-s_{min})$. A zero component stays zero and a positive constant component gives all candidates equal support. The weighted sum ranks candidates; its largest weighted contribution guides the explanation. Ties use a deterministic ID ordering. With no rating history the SVD component contributes zero. Genre and author choices can still influence the ranking. With neither interactions nor preferences, catalogue popularity supplies the evidence. When all candidates lack evidence the ordering has no personalized interpretation.
+
+### Reading the metrics
+
+For a reader with $R$ relevant holdout books, let $h_i$ equal 1 when the item at rank $i$ is relevant, and 0 otherwise. Lists contain distinct IDs. Precision@K is $\sum_{i=1}^{K}h_i/K$ and Recall@K is $\sum_{i=1}^{K}h_i/R$. Precision asks how many slots recovered a known positive. Recall asks how many of that reader's known positives were recovered.
+
+DCG@K sums $h_i/\log_2(i+1)$ over ranks. NDCG divides this by the DCG of an ideal list with all available hits first. AP@K sums $h_i\,\mathrm{Precision}@i$ over ranks and divides by $\min(K,R)$. MAP@K averages AP over evaluated readers. The experiment also macro-averages precision, recall and NDCG. Catalogue coverage is the fraction of catalogue IDs appearing in any list. Diversity averages one minus metadata cosine similarity over within-list book pairs. Two lists can recover the same number of positives and still differ in hit positions or diversity.
+
+### Experiment procedure
+
 The preprocessing pipeline creates seeded, disjoint per-user train,
 validation, and test split files. All models are fit from `train.csv` only.
 Validation chooses hybrid weights; `test.csv` is read only for final method

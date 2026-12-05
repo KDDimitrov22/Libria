@@ -10,20 +10,22 @@ from services.reader_service import ReaderService
 
 @api.get("/library")
 def shelves():
+    from services.progression_service import reader_level
     groups = ReaderService().library(g.reader_id)
     ratings = groups.pop("ratings")
     return {**{name: [edition(b) for b in books] for name, books in groups.items()},
-            "ratings": [dict(book_id=r.book_id, score=r.score) for r in ratings]}
+            "ratings": [dict(book_id=r.book_id, score=r.score) for r in ratings],
+            "level":reader_level(g.reader_id)}
 
 
 def change(method, book_id, value):
     try:
-        method(g.reader_id, book_id, value)
+        reached_level = method(g.reader_id, book_id, value)
     except ValueError as exc:
         abort(400, str(exc))
     except LookupError:
         abort(404, "Book not found.")
-    return "", 204
+    return "", 204, {"X-Libria-Level-Up":str(reached_level)} if reached_level else {}
 
 
 @api.route("/library/books/<int:book_id>", methods=["PUT", "DELETE"])
@@ -32,7 +34,7 @@ def reading_status(book_id):
     if request.method == "PUT":
         status = body("status")["status"]
         if not isinstance(status, str) or status not in {s.value for s in ReadingStatus}:
-            abort(400, "Choose want_to_read, reading or read.")
+            abort(400, "Choose a supported reading status.")
     return change(ReaderService().status, book_id, status)
 
 

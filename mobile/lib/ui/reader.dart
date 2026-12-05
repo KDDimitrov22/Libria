@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import '../data/api.dart';
 import 'common.dart';
+import 'journal.dart';
 
 const shelfNames = {
   'want_to_read': 'To read',
   'reading': 'Currently reading',
+  'paused': 'Paused',
+  'abandoned': 'Abandoned',
   'read': 'Completed',
   'favorites': 'Favourites',
 };
@@ -30,8 +33,20 @@ class _BookDetailsState extends State<BookDetails> {
   ) async {
     setState(() => busy = true);
     try {
-      await widget.api.call(method, 'library/$path/${widget.id}', data: data);
-      if (mounted) reload();
+      final result = await widget.api.call(
+        method,
+        'library/$path/${widget.id}',
+        data: data,
+      );
+      if (mounted) {
+        if (result['level_up'] != null) {
+          notice(
+            context,
+            "Congratulations on reaching level ${result['level_up']}!",
+          );
+        }
+        reload();
+      }
     } catch (e) {
       if (mounted) notice(context, e);
     } finally {
@@ -49,9 +64,15 @@ class _BookDetailsState extends State<BookDetails> {
       (data, reload) {
         final book = data['book'] as Json, shelves = data['shelves'] as Json;
         bool contains(String key) =>
-            rows(shelves[key]).any((b) => b['id'] == widget.id);
+            rows(shelves[key] ?? []).any((b) => b['id'] == widget.id);
         final status =
-            ['want_to_read', 'reading', 'read'].where(contains).firstOrNull ??
+            [
+              'want_to_read',
+              'reading',
+              'read',
+              'paused',
+              'abandoned',
+            ].where(contains).firstOrNull ??
             '';
         final favorite = contains('favorites');
         final score =
@@ -81,6 +102,17 @@ class _BookDetailsState extends State<BookDetails> {
               '${(book['average_rating'] as num).toStringAsFixed(1)} / 5 · ${book['rating_count']} ratings',
             ),
             const Heading('My shelf'),
+            TextButton(
+              onPressed: () async {
+                await openPage(
+                  context,
+                  'Book journal',
+                  ReadingJournal(widget.api, book: widget.id),
+                );
+                if (mounted) reload();
+              },
+              child: const Text('Log pages, review or share'),
+            ),
             DropdownButtonFormField<String>(
               initialValue: status,
               decoration: const InputDecoration(labelText: 'Reading status'),
@@ -206,7 +238,7 @@ class HistoryPage extends StatelessWidget {
         final entries = rows(data['history']);
         final books = {
           for (final key in shelfNames.keys)
-            for (final b in rows(data['shelves'][key])) b['id']: b,
+            for (final b in rows(data['shelves'][key] ?? [])) b['id']: b,
         };
         return Column(
           children: [

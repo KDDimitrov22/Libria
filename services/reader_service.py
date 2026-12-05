@@ -99,9 +99,13 @@ class ReaderService:
         self.repo.session.commit()
 
     def status(self, user_id, book_id, status):
+        reached_level = None
         if status != "" and status not in {value.value for value in ReadingStatus}:
             raise ValueError("Select a reading status.")
         self._book(user_id, book_id)
+        if status == ReadingStatus.READ.value:
+            from services.progression_service import completion
+            reached_level = completion(user_id, book_id)
         entry = self.repo.interaction(ReadingHistory, user_id, book_id)
         if status:
             if entry is None:
@@ -117,3 +121,4 @@ class ReaderService:
         elif entry:
             self.repo.session.delete(entry)
         self.repo.session.commit()
+        return reached_level

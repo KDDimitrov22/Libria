@@ -1,0 +1,8 @@
+<section class="journal-level" aria-label="Reading experience" data-reader="{{ current_user.id }}" data-level="{{ level.level }}" data-percent="{{ level.percent }}">
+  <h2>Level {{ level.level }} · {{ level.title }}</h2>
+  <progress aria-label="Progress to next level" value="{{ level.earned }}" max="{{ level.required }}"></progress>
+  <p>{{ level.xp }} lifetime XP · {{ level.percent }}% · {{ level.remaining }} XP to level {{ level.level + 1 }}</p>
+  <span role="status"></span>
+  {% if request.endpoint != 'journal.index' %}<a href="{{ url_for('journal.index') }}">Open reading journal</a>{% endif %}
+</section>
+<script defer src="{{ url_for('static', filename='js/journal.js') }}"></script>

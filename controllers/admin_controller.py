@@ -42,6 +42,23 @@ def index():
     return render_template("admin/index.html", stats=repo.statistics())
 
 
+@admin_bp.get("/reports")
+def reports():
+    from sqlalchemy import select
+    from sqlalchemy.orm import aliased
+    from extensions import db
+    from models import User
+    from models.progression import ReaderReport
+    reporter, subject = aliased(User), aliased(User)
+    page = max(1, min(100000, request.args.get("page", 1, type=int)))
+    rows = db.session.execute(select(reporter.username, subject.username, ReaderReport.reason, ReaderReport.occurred)
+        .join_from(ReaderReport, reporter, reporter.id == ReaderReport.user_id)
+        .join(subject, subject.id == ReaderReport.target_id)
+        .order_by(ReaderReport.occurred.desc(),ReaderReport.user_id,ReaderReport.target_id)
+        .offset((page-1)*25).limit(26)).all()
+    return render_template("admin/reports.html", reports=rows[:25], page=page, more=len(rows)>25)
+
+
 @admin_bp.get("/<any(books,authors,genres):kind>")
 def entries(kind):
     search = request.args.get("q", "").strip()[:150]

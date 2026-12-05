@@ -4,6 +4,7 @@
 <header class="catalogue-heading"><div><p class="eyebrow">Catalogue desk</p><h1>Administration</h1></div></header>
 <dl class="book-facts">{% for name, count in stats.items() %}<div><dt>{{ name }}</dt><dd>{{ count }}</dd></div>{% endfor %}</dl>
 <nav class="detail-actions" aria-label="Manage catalogue">
+  <a class="button" href="{{ url_for('admin.reports') }}">Reader reports</a>
   {% for kind in ('books', 'authors', 'genres') %}<a class="button" href="{{ url_for('admin.entries', kind=kind) }}">Manage {{ kind }}</a>{% endfor %}
 </nav>
 {% endblock %}
